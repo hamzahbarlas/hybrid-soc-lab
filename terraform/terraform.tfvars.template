@@ -1,0 +1,7 @@
+# terraform.tfvars — TEMPLATE
+# Copy this to terraform.tfvars and fill in your real values.
+# terraform.tfvars is listed in .gitignore and must NOT be committed.
+
+subscription_id = "YOUR_AZURE_SUBSCRIPTION_ID"
+tenant_id       = "YOUR_AZURE_TENANT_ID"
+location        = "East US"

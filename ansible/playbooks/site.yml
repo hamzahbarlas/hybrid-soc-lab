@@ -1,0 +1,15 @@
+---
+# Master playbook — runs all roles across the lab
+# Usage: ansible-playbook playbooks/site.yml
+
+- name: Linux service health check
+  hosts: linux
+  gather_facts: true
+  roles:
+    - linux_service_check
+
+- name: Windows baseline and health check
+  hosts: windows
+  gather_facts: true
+  roles:
+    - windows_baseline

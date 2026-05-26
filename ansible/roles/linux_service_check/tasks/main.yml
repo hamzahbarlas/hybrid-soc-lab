@@ -1,0 +1,34 @@
+---
+# Role: linux_service_check
+# Checks that critical services are running on Linux lab VMs
+# Targets: Wazuh VM (192.168.168.20), TheHive VM (192.168.168.40)
+
+- name: Check Wazuh manager service
+  ansible.builtin.service_facts:
+
+- name: Assert Wazuh is running
+  ansible.builtin.assert:
+    that: ansible_facts.services['wazuh-manager.service'].state == 'running'
+    fail_msg: "Wazuh manager is NOT running on {{ inventory_hostname }}"
+    success_msg: "Wazuh manager is running on {{ inventory_hostname }}"
+
+- name: Check TheHive service
+  ansible.builtin.assert:
+    that: ansible_facts.services['thehive.service'].state == 'running'
+    fail_msg: "TheHive is NOT running on {{ inventory_hostname }}"
+    success_msg: "TheHive is running on {{ inventory_hostname }}"
+  when: inventory_hostname == 'thehive'
+
+- name: Check Elasticsearch service
+  ansible.builtin.assert:
+    that: ansible_facts.services['elasticsearch.service'].state == 'running'
+    fail_msg: "Elasticsearch is NOT running on {{ inventory_hostname }}"
+    success_msg: "Elasticsearch is running on {{ inventory_hostname }}"
+  when: inventory_hostname == 'thehive'
+
+- name: Check Cassandra service
+  ansible.builtin.assert:
+    that: ansible_facts.services['cassandra-manual.service'].state == 'running'
+    fail_msg: "Cassandra is NOT running on {{ inventory_hostname }}"
+    success_msg: "Cassandra is running on {{ inventory_hostname }}"
+  when: inventory_hostname == 'thehive'

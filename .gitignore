@@ -1,0 +1,32 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate
+terraform.tfstate.backup
+terraform.tfvars
+*.tfvars
+!*.tfvars.template
+
+# Ansible secrets
+*.vault
+.vault_pass
+vault_pass
+inventory/hosts.ini
+
+# Keep the sanitised template
+!inventory/hosts.ini.template
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
+
+# Credentials — belt and braces
+*.pem
+*.key
+*secret*
+*password*
+*credential*

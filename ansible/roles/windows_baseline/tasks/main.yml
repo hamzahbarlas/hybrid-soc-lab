@@ -1,0 +1,53 @@
+---
+# Role: windows_baseline
+# Checks Windows endpoint health and pushes registry baseline
+# Targets: DC01, WIN11-01
+
+- name: Check Windows Defender service
+  ansible.windows.win_service:
+    name: WinDefend
+  register: defender_status
+
+- name: Assert Defender is running
+  ansible.builtin.assert:
+    that: defender_status.state == 'running'
+    fail_msg: "Windows Defender is NOT running on {{ inventory_hostname }}"
+    success_msg: "Windows Defender is running on {{ inventory_hostname }}"
+
+- name: Check Windows Update service
+  ansible.windows.win_service:
+    name: wuauserv
+  register: wu_status
+
+- name: Assert Windows Update service is running
+  ansible.builtin.assert:
+    that: wu_status.state == 'running'
+    fail_msg: "Windows Update service is NOT running on {{ inventory_hostname }}"
+    success_msg: "Windows Update service is running on {{ inventory_hostname }}"
+
+- name: Check Wazuh agent service
+  ansible.windows.win_service:
+    name: WazuhSvc
+  register: wazuh_status
+
+- name: Assert Wazuh agent is running
+  ansible.builtin.assert:
+    that: wazuh_status.state == 'running'
+    fail_msg: "Wazuh agent is NOT running on {{ inventory_hostname }}"
+    success_msg: "Wazuh agent is running on {{ inventory_hostname }}"
+
+- name: Check for pending Windows updates
+  ansible.windows.win_updates:
+    state: searched
+  register: update_result
+
+- name: Report pending update count
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }} has {{ update_result.found_update_count }} pending updates"
+
+- name: Push registry baseline — LocalAccountTokenFilterPolicy
+  community.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: LocalAccountTokenFilterPolicy
+    data: 1
+    type: dword
